@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Oracle DBA → AI Career Dashboard</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.7.0/dist/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #ffffff; --bg2: #f5f5f4; --bg3: #eeede8;
+    --text: #1a1a19; --text2: #5f5e5a; --text3: #9c9a92;
+    --border: rgba(0,0,0,0.12); --border2: rgba(0,0,0,0.22);
+    --info-bg: #e6f1fb; --info-text: #0c447c; --info-border: #85b7eb;
+    --success-bg: #eaf3de; --success-text: #27500a; --success-border: #97c459;
+    --warn-bg: #faeeda; --warn-text: #633806; --warn-border: #ef9f27;
+    --danger-bg: #faece7; --danger-text: #712b13; --danger-border: #f0997b;
+    --purple-bg: #eeedfe; --purple-text: #3c3489; --purple-border: #afa9ec;
+    --radius: 8px; --radius-lg: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1c1a; --bg2: #252523; --bg3: #2e2e2b;
+      --text: #e8e6de; --text2: #9c9a92; --text3: #5f5e5a;
+      --border: rgba(255,255,255,0.1); --border2: rgba(255,255,255,0.2);
+      --info-bg: #042c53; --info-text: #b5d4f4; --info-border: #185fa5;
+      --success-bg: #173404; --success-text: #c0dd97; --success-border: #3b6d11;
+      --warn-bg: #412402; --warn-text: #fac775; --warn-border: #854f0b;
+      --danger-bg: #4a1b0c; --danger-text: #f5c4b3; --danger-border: #993c1d;
+      --purple-bg: #26215c; --purple-text: #cecbf6; --purple-border: #534ab7;
+    }
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg3); color: var(--text); font-size: 15px; line-height: 1.6; }
+  .page { max-width: 820px; margin: 0 auto; padding: 2rem 1rem; }
+  .page-header { margin-bottom: 1.5rem; }
+  .page-header h1 { font-size: 22px; font-weight: 500; margin-bottom: 4px; }
+  .page-header p { font-size: 14px; color: var(--text2); }
+  .top-stats { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; margin-bottom: 1.5rem; }
+  .stat-c { background: var(--bg2); border-radius: var(--radius); padding: 12px 14px; }
+  .stat-c .val { font-size: 22px; font-weight: 500; color: var(--text); }
+  .stat-c .lbl { font-size: 11px; color: var(--text2); margin-top: 3px; }
+  .fire { color: #ba7517; }
+  .section-hd { font-size: 12px; font-weight: 500; color: var(--text2); text-transform: uppercase; letter-spacing: .06em; margin: 1.5rem 0 .6rem; }
+  .week-labels { display: grid; grid-template-columns: repeat(7,1fr); gap: 4px; margin-bottom: 4px; }
+  .week-label { font-size: 10px; color: var(--text3); text-align: center; }
+  .week-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 4px; margin-bottom: 1.25rem; }
+  .week-cell { height: 32px; border-radius: 4px; background: var(--bg2); border: 0.5px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--text3); cursor: pointer; user-select: none; transition: background .15s; }
+  .week-cell:hover { background: var(--bg3); }
+  .week-cell.active { background: var(--success-bg); border-color: var(--success-border); color: var(--success-text); font-weight: 500; }
+  .week-cell.today { border: 1.5px solid var(--info-border); }
+  .phase-card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); margin-bottom: .75rem; overflow: hidden; }
+  .phase-hd { display: flex; align-items: center; gap: 10px; padding: 13px 16px; cursor: pointer; user-select: none; }
+  .phase-hd:hover { background: var(--bg2); }
+  .ph-badge { font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 20px; white-space: nowrap; }
+  .ph-title { font-size: 14px; font-weight: 500; color: var(--text); flex: 1; }
+  .ph-pct { font-size: 13px; color: var(--text2); min-width: 36px; text-align: right; }
+  .ph-arrow { font-size: 11px; color: var(--text3); transition: transform .2s; margin-left: 4px; }
+  .pbar-wrap { height: 3px; background: var(--bg2); }
+  .pbar-fill { height: 3px; transition: width .4s; }
+  .tasks-body { padding: 4px 0 8px; }
+  .task-row { display: flex; align-items: flex-start; gap: 10px; padding: 8px 16px; border-bottom: 0.5px solid var(--border); }
+  .task-row:last-child { border-bottom: none; }
+  .task-row:hover { background: var(--bg2); }
+  .cb { width: 18px; height: 18px; border-radius: 4px; border: 0.5px solid var(--border2); cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; margin-top: 2px; transition: background .15s, border-color .15s; }
+  .cb.done { background: var(--success-bg); border-color: var(--success-border); }
+  .cb.done::after { content: '✓'; font-size: 11px; color: var(--success-text); font-weight: 500; }
+  .task-info { flex: 1; min-width: 0; }
+  .task-name { font-size: 13px; color: var(--text); line-height: 1.45; }
+  .task-name.done-txt { text-decoration: line-through; color: var(--text3); }
+  .task-meta { display: flex; gap: 5px; margin-top: 4px; flex-wrap: wrap; }
+  .pill { font-size: 10px; padding: 2px 7px; border-radius: 10px; border: 0.5px solid var(--border); color: var(--text2); white-space: nowrap; }
+  .pill.study { background: var(--info-bg); color: var(--info-text); border-color: var(--info-border); }
+  .pill.hands { background: var(--success-bg); color: var(--success-text); border-color: var(--success-border); }
+  .pill.cert { background: var(--purple-bg); color: var(--purple-text); border-color: var(--purple-border); }
+  .pill.project { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-border); }
+  .task-proof { font-size: 11px; color: var(--text3); margin-top: 3px; font-style: italic; }
+  .log-card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 14px 16px; margin-top: .75rem; }
+  .log-prompt { font-size: 13px; color: var(--text2); margin-bottom: 10px; }
+  .log-input-row { display: flex; gap: 8px; margin-bottom: 12px; }
+  .log-input-row input { flex: 1; font-size: 13px; padding: 8px 12px; border: 0.5px solid var(--border2); border-radius: var(--radius); background: var(--bg2); color: var(--text); outline: none; }
+  .log-input-row input:focus { border-color: var(--info-border); box-shadow: 0 0 0 2px rgba(55,138,221,.15); }
+  .log-input-row button { font-size: 13px; padding: 8px 16px; border: 0.5px solid var(--border2); border-radius: var(--radius); background: transparent; cursor: pointer; color: var(--text); transition: background .15s; }
+  .log-input-row button:hover { background: var(--bg2); }
+  .log-entry { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; color: var(--text); padding: 6px 0; border-bottom: 0.5px solid var(--border); }
+  .log-entry:last-child { border-bottom: none; }
+  .log-date { color: var(--text3); white-space: nowrap; flex-shrink: 0; }
+  .log-empty { font-size: 12px; color: var(--text3); }
+  .save-bar { display: flex; gap: 8px; margin-top: 1.5rem; padding-top: 1rem; border-top: 0.5px solid var(--border); }
+  .save-bar button { font-size: 13px; padding: 9px 18px; border: 0.5px solid var(--border2); border-radius: var(--radius); background: transparent; cursor: pointer; color: var(--text); display: flex; align-items: center; gap: 6px; transition: background .15s; }
+  .save-bar button:hover { background: var(--bg2); }
+  .save-bar button.primary { background: var(--info-bg); border-color: var(--info-border); color: var(--info-text); }
+  .save-bar button.primary:hover { opacity: .85; }
+  .saved-msg { font-size: 12px; color: var(--success-text); align-self: center; display: none; }
+  @media (max-width: 500px) {
+    .top-stats { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .page { padding: 1rem .75rem; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="page-header">
+  <h1>Oracle DBA → AI career dashboard</h1>
+  <p>17 yrs Oracle EBS &amp; Retail · Personal progress tracker · Study + hands-on</p>
+</div>
+
+<div class="top-stats">
+  <div class="stat-c"><div class="val" id="total-done">0</div><div class="lbl">tasks done</div></div>
+  <div class="stat-c"><div class="val" id="total-hrs">0h</div><div class="lbl">hours logged</div></div>
+  <div class="stat-c"><div class="val"><span class="fire" id="streak-val">0</span></div><div class="lbl">day streak</div></div>
+  <div class="stat-c"><div class="val" id="overall-pct">0%</div><div class="lbl">overall done</div></div>
+</div>
+
+<div class="section-hd">This week — click a day to log hours (cycles 0→1→2→3→4)</div>
+<div class="week-labels">
+  <div class="week-label">Mon</div><div class="week-label">Tue</div><div class="week-label">Wed</div>
+  <div class="week-label">Thu</div><div class="week-label">Fri</div><div class="week-label">Sat</div><div class="week-label">Sun</div>
+</div>
+<div class="week-grid">
+  <div class="week-cell today" id="wd0" onclick="toggleDay(0)">0h</div>
+  <div class="week-cell" id="wd1" onclick="toggleDay(1)">0h</div>
+  <div class="week-cell" id="wd2" onclick="toggleDay(2)">0h</div>
+  <div class="week-cell" id="wd3" onclick="toggleDay(3)">0h</div>
+  <div class="week-cell" id="wd4" onclick="toggleDay(4)">0h</div>
+  <div class="week-cell" id="wd5" onclick="toggleDay(5)">0h</div>
+  <div class="week-cell" id="wd6" onclick="toggleDay(6)">0h</div>
+</div>
+
+<div class="section-hd">Phase 1 — Foundations (weeks 1–4)</div>
+
+<div class="phase-card" id="card-p1a">
+  <div class="phase-hd" onclick="togglePhase('p1a')">
+    <span class="ph-badge" style="background:var(--info-bg);color:var(--info-text)">Sprint 1 · Python + LLMs</span>
+    <span class="ph-title">Study + hands-on</span>
+    <span class="ph-pct" id="p1a-pct">0%</span>
+    <span class="ph-arrow" id="p1a-arrow">▾</span>
+  </div>
+  <div class="pbar-wrap"><div class="pbar-fill" id="p1a-bar" style="width:0%;background:#378add"></div></div>
+  <div class="tasks-body" id="p1a-body">
+    <div class="task-row"><div class="cb" onclick="tick(this,'p1a',6)"></div><div class="task-info"><div class="task-name">Kaggle Python course — complete all 7 lessons</div><div class="task-meta"><span class="pill study">study</span><span class="pill">~6h</span></div><div class="task-proof">Proof: screenshot of Kaggle completion badge</div></div></div>
+    <div class="task-row"><div class="cb" onclick="tick(this,'p1a',3)"></div><div class="task-info"><div class="task-name">Write a Python script to query your Oracle DB via SQLAlchemy</div><div class="task-meta"><span class="pill hands">hands-on</span><span class="pill">~3h</span></div><div class="task-proof">Proof: working .py file committed to GitHub</div></div></div>
+    <div class="task-row"><div class="cb" onclick="tick(this,'p1a',12)"></div><div class="task-info"><div class="task-name">Coursera: Generative AI with LLMs (DeepLearning.AI + AWS) — all 3 weeks</div><div class="task-meta"><span class="pill study">study</span><span class="pill">~12h</span></div><div class="task-proof">Proof: Coursera certificate downloaded</div></div></div>
+    <div class="task-row"><div class="cb" onclick="tick(this,'p1a',2)"></div><div class="task-info"><div class="task-name">Call OpenAI / Anthropic API from Python — send prompt, parse response</div><div class="task-meta"><span class="pill hands">hands-on</span><span class="pill">~2h</span></div><div class="task-proof">Proof: Python notebook with working API call on GitHub</div></div></div>
+    <div class="task-row"><div class="cb" onclick="tick(this,'p1a',4)"></div><div class="task-info"><div class="task-name">DeepLearning.AI: LangChain short course — complete all labs</div><div class="task-meta"><span class="pill study">study</span><span class="pill hands">hands-on</span><span class="pill">~4h</span></div><div class="task-proof">Proof: all lab notebooks run end-to-end</div></div></div>
+  </div>
+</div>
+
+<div class="phase-card" id="card-p1b">
+  <div class="phase-hd" onclick="togglePhase('p1b')">
+    <span class="ph-badge" style="background:var(--purple-bg);color:var(--purple-text)">Sprint 2 · OCI Certifications</span>
+    <span class="ph-title">Oracle home turf — certify fast</span>
+    <span class="ph-pct" id="p1b-pct">0%</span>
+    <span class="ph-arrow" id="p1b-arrow">▾</span>
+  </div>
+  <div class="pbar-wrap"><div class="pbar-fill" id="p1b-bar" style="width:0%;background:#7f77dd"></div></div>
+  <div class="tasks-body" id="p1b-body">
+    <div class="task-row"><div class="cb" onclick="tick(this,'p1b',8)"></div><div class="task-info"><div class="task-name">Complete OCI AI Foundations free learning path on Oracle Learn</div><div class="task-meta"><span class="pill study">study</span><span class="pill">~8h</span></div><div class="task-proof">Proof: all modules marked complete on learn.oracle.com</div></div></div>
+    <div class="task-row"><div class="cb" onclick="tick(this,'p1b',4)"></div><div class="task-info"><div class="task-name">Score 85%+ on OCI AI Foundations Udemy practice tests</div><div class="task-meta"><span class="pill study">study</span><span class="pill">~4h</span></div><div class="task-proof">Proof: screenshot of mock test score</div></div></div>
+    <div class="task-row"><div class="cb" onclick="tick(this,'p1b',2)"></div><div class="task-info"><div class="task-name">Pass OCI AI Foundations exam (1Z0-1122)</div><div class="task-meta"><span class="pill cert">certification</span><span class="pill">~2h exam</span></div><div class="task-proof">Proof: Oracle certification badge / PDF — post to LinkedIn</div></div></div>
+    <div class="task-row"><div class="cb" onclick="tick(this,'p1b',10)"></div><div class="task-info"><div class="task-name">OCI GenAI Professional course + all hands-on labs (free tier)</div><div class="task-meta"><span class="pill study">study</span><span class="pill hands">hands-on</span><span class="pill">~10h</span></div><div class="task-proof">Proof: OCI lab screenshots, completion record</div></div></div>
+    <div class="task-row"><div class="cb" onclick="tick(this,'p1b',2)"></div><div class="task-info"><div class="task-name">Pass OCI Generative AI Professional exam (1Z0-1127)</div><div class="task-meta"><span class="pill cert">certification</span></div><div class="task-proof">Proof: Oracle cert badge — add to LinkedIn same day</div></div></div>
+    <div class="task-row"><div class="cb" onclick="tick(this,'p1b',6)"></div><div class="task-info"><div class="task-name">Build a RAG chatbot over an EBS table using OCI GenAI service</div><div class="task-meta"><span class="pill hands">hands-on</span><span class="pill project">project</span><span class="pill">~6h</span></div><div class="task-proof">Proof: working demo, code on GitHub</div></div></div>
+  </div>
+</div>
+
+<div class="section-hd">Phase 2 — Agentic AI (weeks 5–14)</div>
+
+<div class="phase-card" id="card-p2a">
+  <div class="phase-hd" onclick="togglePhase('p2a')">
+    <span class="ph-badge" style="background:var(--warn-bg);color:var(--warn-text)">Sprint 3 · Agents</span>
+    <span class="ph-title">Build real agents — no demos, real code</span>
+    <span class="ph-pct" id="p2a-pct">0%</span>
+    <span class="ph-arrow" id="p2a-arrow">▾</span>
+  </div>
+  <div class="pbar-wrap"><div class="pbar-fill" id="p2a-bar" style="width:0%;background:#ba7517"></div></div>
+  <div class="tasks-body" id="p2a-body">
+    <div class="task-row"><div class="cb" onclick="tick(this,'p2a',10)"></div><div class="task-info"><div class="task-name">Hugging Face AI Agents Course — all units + quizzes</div><div class="task-meta"><span class="pill study">study</span><span class="pill">~10h</span></div><div class="task-proof">Proof: HF certificate of completion</div></div></div>
+    <div class="task-row"><div class="cb" onclick="tick(this,'p2a',5)"></div><div class="task-info"><div class="task-name">DeepLearning.AI: AI Agentic Design Patterns — all 4 patterns coded</div><div class="task-meta"><span class="pill study">study</span><span class="pill hands">hands-on</span><span class="pill">~5h</span></div><div class="task-proof">Proof: 4 notebooks — ReAct, reflection, tool-use, planning on GitHub</div></div></div>
+    <div class="task-row"><div class="cb" onclick="tick(this,'p2a',8)"></div><div class="task-info"><div class="task-name">Build a LangGraph agent with memory that queries EBS AP tables</div><div class="task-meta"><span class="pill hands">hands-on</span><span class="pill project">project</span><span class="pill">~8h</span></div><div class="task-proof">Proof: agent answers "top 10 overdue invoices" from EBS — demo video</div></div></div>
+    <div class="task-row"><div class="cb" onclick="tick(this,'p2a',4)"></div><div class="task-info"><div class="task-name">DeepLearning.AI: Multi-AI Agent Systems with CrewAI — complete</div><div class="task-meta"><span class="pill study">study</span><span class="pill">~4h</span></div><div class="task-proof">Proof: CrewAI multi-agent notebook runs end-to-end</div></div></div>
+    <div class="task-row"><div class="cb" onclick="tick(this,'p2a',10)"></div><div class="task-info"><div class="task-name">Build an MCP server exposing EBS inventory data to an AI agent</div><div class="task-meta"><span class="pill hands">hands-on</span><span class="pill project">project</span><span class="pill">~10h</span></div><div class="task-proof">Proof: MCP server running, agent queries it — GitHub repo with README</div></div></div>
+    <div class="task-row"><div class="cb" onclick="tick(this,'p2a',30)"></div><div class="task-info"><div class="task-name">IBM GenAI Engineering Certificate — all courses (Coursera)</div><div class="task-meta"><span class="pill study">study</span><span class="pill cert">certification</span><span class="pill">~30h</span></div><div class="task-proof">Proof: IBM certificate — covers RAG, LangGraph, CrewAI, MCP</div></div></div>
+  </div>
+</div>
+
+<div class="phase-card" id="card-p2b">
+  <div class="phase-hd" onclick="togglePhase('p2b')">
+    <span class="ph-badge" style="background:var(--success-bg);color:var(--success-text)">Sprint 4 · Signature Project</span>
+    <span class="ph-title">EBS AI agent — your portfolio anchor</span>
+    <span class="ph-pct" id="p2b-pct">0%</span>
+    <span class="ph-arrow" id="p2b-arrow">▾</span>
+  </div>
+  <div class="pbar-wrap"><div class="pbar-fill" id="p2b-bar" style="width:0%;background:#639922"></div></div>
+  <div class="tasks-body" id="p2b-body">
+    <div class="task-row"><div class="cb" onclick="tick(this,'p2b',4)"></div><div class="task-info"><div class="task-name">Design architecture doc: EBS NL query agent (RAG + LangGraph + OCI)</div><div class="task-meta"><span class="pill project">project</span><span class="pill">~4h</span></div><div class="task-proof">Proof: architecture diagram published on LinkedIn</div></div></div>
+    <div class="task-row"><div class="cb" onclick="tick(this,'p2b',15)"></div><div class="task-info"><div class="task-name">Build v1: agent answers natural language over EBS GL / AP / AR tables</div><div class="task-meta"><span class="pill hands">hands-on</span><span class="pill project">project</span><span class="pill">~15h</span></div><div class="task-proof">Proof: 5-min demo video — 3+ real queries answered correctly</div></div></div>
+    <div class="task-row"><div class="cb" onclick="tick(this,'p2b',5)"></div><div class="task-info"><div class="task-name">Add evaluation pipeline — test accuracy on 20 sample EBS queries</div><div class="task-meta"><span class="pill hands">hands-on</span><span class="pill">~5h</span></div><div class="task-proof">Proof: eval results table in GitHub README</div></div></div>
+    <div class="task-row"><div class="cb" onclick="tick(this,'p2b',3)"></div><div class="task-info"><div class="task-name">Write a LinkedIn article: "How I built an AI agent over Oracle EBS"</div><div class="task-meta"><span class="pill project">project</span><span class="pill">~3h</span></div><div class="task-proof">Proof: published LinkedIn post URL</div></div></div>
+  </div>
+</div>
+
+<div class="section-hd">Phase 3 — AI Architect (weeks 15–18+)</div>
+
+<div class="phase-card" id="card-p3a">
+  <div class="phase-hd" onclick="togglePhase('p3a')">
+    <span class="ph-badge" style="background:var(--danger-bg);color:var(--danger-text)">Sprint 5 · Advanced + positioning</span>
+    <span class="ph-title">AI architect credentials</span>
+    <span class="ph-pct" id="p3a-pct">0%</span>
+    <span class="ph-arrow" id="p3a-arrow">▾</span>
+  </div>
+  <div class="pbar-wrap"><div class="pbar-fill" id="p3a-bar" style="width:0%;background:#d85a30"></div></div>
+  <div class="tasks-body" id="p3a-body">
+    <div class="task-row"><div class="cb" onclick="tick(this,'p3a',8)"></div><div class="task-info"><div class="task-name">Oracle 23ai Vector Search — official dev tutorials + build one app</div><div class="task-meta"><span class="pill study">study</span><span class="pill hands">hands-on</span><span class="pill">~8h</span></div><div class="task-proof">Proof: app running, similarity search over Oracle data</div></div></div>
+    <div class="task-row"><div class="cb" onclick="tick(this,'p3a',40)"></div><div class="task-info"><div class="task-name">AWS ML Specialty or Google Cloud ML Engineer — study + pass exam</div><div class="task-meta"><span class="pill study">study</span><span class="pill cert">certification</span><span class="pill">~40h</span></div><div class="task-proof">Proof: cert badge — shows cloud-agnostic AI credibility</div></div></div>
+    <div class="task-row"><div class="cb" onclick="tick(this,'p3a',3)"></div><div class="task-info"><div class="task-name">Submit a talk proposal to COLLABORATE or Oracle CloudWorld</div><div class="task-meta"><span class="pill project">project</span><span class="pill">~3h</span></div><div class="task-proof">Proof: submission confirmation email</div></div></div>
+    <div class="task-row"><div class="cb" onclick="tick(this,'p3a',12)"></div><div class="task-info"><div class="task-name">Build and publish Oracle Retail demand forecasting AI demo</div><div class="task-meta"><span class="pill hands">hands-on</span><span class="pill project">project</span><span class="pill">~12h</span></div><div class="task-proof">Proof: GitHub repo + demo link</div></div></div>
+    <div class="task-row"><div class="cb" onclick="tick(this,'p3a',2)"></div><div class="task-info"><div class="task-name">Redesign LinkedIn headline + about section for AI architect role</div><div class="task-meta"><span class="pill project">project</span><span class="pill">~2h</span></div><div class="task-proof">Proof: updated LinkedIn URL</div></div></div>
+  </div>
+</div>
+
+<div class="section-hd">Daily log — what did you actually do today?</div>
+<div class="log-card">
+  <div class="log-prompt">Be specific. "Watched 2 LangChain videos (1.5h)" not "studied AI". No bluffing.</div>
+  <div class="log-input-row">
+    <input type="text" id="log-input" placeholder="e.g. Built SQLAlchemy script to query EBS AP table, 2 hours">
+    <button onclick="addLog()">Log it</button>
+  </div>
+  <div id="log-entries"><div class="log-empty">Nothing logged yet. Start today.</div></div>
+</div>
+
+<div class="save-bar">
+  <button class="primary" onclick="saveProgress()"><i class="ti ti-download" style="font-size:15px"></i> Save progress</button>
+  <button onclick="exportData()"><i class="ti ti-file" style="font-size:15px"></i> Export JSON</button>
+  <span class="saved-msg" id="saved-msg">Saved to browser storage</span>
+</div>
+
+</div>
+
+<script>
+const STATE_KEY = 'oracle_ai_dash_v1';
+
+const state = { p1a:{total:5,done:0}, p1b:{total:6,done:0}, p2a:{total:6,done:0}, p2b:{total:4,done:0}, p3a:{total:5,done:0} };
+let totalHrs = 0;
+const dayHrs = [0,0,0,0,0,0,0];
+let logs = [];
+const taskDone = {};
+
+function tick(el, phase, hrs) {
+  const key = el.closest('.task-row').dataset.key;
+  const wasDone = taskDone[key];
+  const taskName = el.closest('.task-row').querySelector('.task-name');
+  if (!wasDone) {
+    taskDone[key] = true;
+    el.classList.add('done');
+    taskName.classList.add('done-txt');
+    state[phase].done++;
+    totalHrs += hrs;
+  } else {
+    taskDone[key] = false;
+    el.classList.remove('done');
+    taskName.classList.remove('done-txt');
+    state[phase].done--;
+    totalHrs = Math.max(0, totalHrs - hrs);
+  }
+  updatePhase(phase);
+  updateTotals();
+  autoSave();
+}
+
+function updatePhase(phase) {
+  const s = state[phase];
+  const pct = s.total > 0 ? Math.round(s.done / s.total * 100) : 0;
+  document.getElementById(phase + '-pct').textContent = pct + '%';
+  document.getElementById(phase + '-bar').style.width = pct + '%';
+}
+
+function updateTotals() {
+  let done = 0, total = 0;
+  for (const k in state) { done += state[k].done; total += state[k].total; }
+  document.getElementById('total-done').textContent = done;
+  document.getElementById('total-hrs').textContent = totalHrs + 'h';
+  document.getElementById('overall-pct').textContent = (total > 0 ? Math.round(done/total*100) : 0) + '%';
+}
+
+function togglePhase(id) {
+  const body = document.getElementById(id + '-body');
+  const arrow = document.getElementById(id + '-arrow');
+  const open = body.style.display !== 'none';
+  body.style.display = open ? 'none' : 'block';
+  arrow.textContent = open ? '▸' : '▾';
+}
+
+function toggleDay(d) {
+  dayHrs[d] = (dayHrs[d] + 1) % 5;
+  const cell = document.getElementById('wd' + d);
+  cell.textContent = dayHrs[d] + 'h';
+  cell.classList.toggle('active', dayHrs[d] > 0);
+  const streak = dayHrs.filter(h => h > 0).length;
+  document.getElementById('streak-val').textContent = streak;
+  autoSave();
+}
+
+function addLog() {
+  const inp = document.getElementById('log-input');
+  const val = inp.value.trim();
+  if (!val) return;
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('en-GB', {day:'2-digit', month:'short', year:'2-digit'});
+  logs.unshift({ text: val, date: dateStr });
+  inp.value = '';
+  renderLogs();
+  autoSave();
+}
+
+function renderLogs() {
+  const c = document.getElementById('log-entries');
+  if (!logs.length) { c.innerHTML = '<div class="log-empty">Nothing logged yet. Start today.</div>'; return; }
+  c.innerHTML = logs.slice(0, 8).map(l =>
+    `<div class="log-entry"><span>${l.text}</span><span class="log-date">${l.date}</span></div>`
+  ).join('');
+}
+
+function autoSave() {
+  try {
+    const data = { state, totalHrs, dayHrs, logs, taskDone };
+    localStorage.setItem(STATE_KEY, JSON.stringify(data));
+  } catch(e) {}
+}
+
+function saveProgress() {
+  autoSave();
+  const msg = document.getElementById('saved-msg');
+  msg.style.display = 'inline';
+  setTimeout(() => msg.style.display = 'none', 2500);
+}
+
+function exportData() {
+  const data = { state, totalHrs, dayHrs, logs, taskDone, exportedAt: new Date().toISOString() };
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'oracle_ai_progress_' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+}
+
+function loadSaved() {
+  try {
+    const raw = localStorage.getItem(STATE_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    if (data.totalHrs) totalHrs = data.totalHrs;
+    if (data.dayHrs) data.dayHrs.forEach((h,i) => {
+      dayHrs[i] = h;
+      const cell = document.getElementById('wd'+i);
+      if (cell) { cell.textContent = h+'h'; cell.classList.toggle('active', h>0); }
+    });
+    if (data.logs) { logs = data.logs; renderLogs(); }
+    if (data.taskDone) {
+      Object.keys(data.taskDone).forEach(key => {
+        if (!data.taskDone[key]) return;
+        const cb = document.querySelector(`.cb[data-key="${key}"]`);
+        if (!cb) return;
+        const phase = cb.getAttribute('onclick').match(/'([^']+)'/)[1];
+        const hrs = parseInt(cb.getAttribute('onclick').match(/,(\d+)\)/)[1]);
+        taskDone[key] = true;
+        cb.classList.add('done');
+        cb.closest('.task-row').querySelector('.task-name').classList.add('done-txt');
+        state[phase].done++;
+        totalHrs += hrs;
+      });
+      for (const k in state) updatePhase(k);
+      updateTotals();
+    }
+    const streak = dayHrs.filter(h => h > 0).length;
+    document.getElementById('streak-val').textContent = streak;
+  } catch(e) {}
+}
+
+document.getElementById('log-input').addEventListener('keydown', e => { if (e.key === 'Enter') addLog(); });
+
+document.querySelectorAll('.task-row').forEach((row, i) => {
+  row.dataset.key = 'task_' + i;
+  const cb = row.querySelector('.cb');
+  if (cb) cb.dataset.key = 'task_' + i;
+});
+
+loadSaved();
+</script>
+</body>
+</html>
